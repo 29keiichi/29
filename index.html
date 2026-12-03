@@ -405,7 +405,7 @@ function slider(box){
     const N = 60, clipFrames = [], leftFrames = [];
     for (let i = 0; i <= N; i++) {
       const t = i / N;
-      let off = -9 * Math.exp(-2.4 * t) * Math.sin(2 * Math.PI * 2.2 * t);
+      let off = -10 * Math.exp(-2.2 * t) * Math.sin(2 * Math.PI * 1.5 * t);
       if (i === N) off = 0;
       const x = Math.max(2, Math.min(98, x0 + off));
       clipFrames.push({ clipPath: "inset(0 " + (100 - x) + "% 0 0)", offset: t });
