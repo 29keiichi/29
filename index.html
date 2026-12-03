@@ -405,13 +405,13 @@ function slider(box){
     const N = 60, clipFrames = [], leftFrames = [];
     for (let i = 0; i <= N; i++) {
       const t = i / N;
-      let off = -5 * Math.exp(-3.2 * t) * Math.sin(2 * Math.PI * 1.7 * t);
+      let off = -9 * Math.exp(-2.4 * t) * Math.sin(2 * Math.PI * 2.2 * t);
       if (i === N) off = 0;
       const x = Math.max(2, Math.min(98, x0 + off));
       clipFrames.push({ clipPath: "inset(0 " + (100 - x) + "% 0 0)", offset: t });
       leftFrames.push({ left: x + "%", offset: t });
     }
-    const opts = { duration: 2600, easing: "linear" };
+    const opts = { duration: 3000, easing: "linear" };
     const a1 = bImg.animate(clipFrames, opts);
     const a2 = knob.animate(leftFrames, opts);
     anims = [a1, a2];
