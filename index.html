@@ -411,7 +411,7 @@ function slider(box){
       clipFrames.push({ clipPath: "inset(0 " + (100 - x) + "% 0 0)", offset: t });
       leftFrames.push({ left: x + "%", offset: t });
     }
-    const opts = { duration: 3000, easing: "linear" };
+    const opts = { duration: 2000, easing: "linear" };
     const a1 = bImg.animate(clipFrames, opts);
     const a2 = knob.animate(leftFrames, opts);
     anims = [a1, a2];
