@@ -392,21 +392,31 @@ function slider(box){
   const set = () => box.style.setProperty("--x", r.value + "%");
   r.addEventListener("input", set); set();
   // 画面に入ってきたら、バーをふわっと左右に揺らして「指で動かせる」ことを伝える（入るたび・触ったら止める）
-  let raf = 0, animating = false;
-  r.addEventListener("pointerdown", () => { cancelAnimationFrame(raf); animating = false; });
+  // 数字（--x）を書き換える方式は1%刻みでカクつくため、切り替え範囲とバーの位置そのものをアニメーションさせる
+  const bImg = box.querySelector(".b"), knob = box.querySelector(".knob");
+  let anims = [], animating = false;
+  const cancelHint = () => { anims.forEach(a => a.cancel()); anims = []; animating = false; };
+  r.addEventListener("pointerdown", cancelHint);
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const io = new IntersectionObserver(es => {
     if (!es[0].isIntersecting || animating) return;
     animating = true;
-    const x0 = parseFloat(r.value) || 50;
-    const t0 = performance.now(), dur = 2200, amp = 4;
-    const tick = now => {
-      const t = Math.min((now - t0) / dur, 1);
-      const off = amp * Math.sin(2 * Math.PI * t) * Math.sin(Math.PI * t);
-      r.value = Math.max(2, Math.min(98, x0 + off)); set();
-      if (t < 1) raf = requestAnimationFrame(tick); else animating = false;
-    };
-    raf = requestAnimationFrame(tick);
+    const x0 = parseFloat(r.value) || 50, lo = Math.max(2, x0 - 4.5), hi = Math.min(98, x0 + 4.5);
+    const opts = { duration: 2400, easing: "ease-in-out" };
+    const a1 = bImg.animate([
+      { clipPath: "inset(0 " + (100 - x0) + "% 0 0)" },
+      { clipPath: "inset(0 " + (100 - lo) + "% 0 0)", offset: .3 },
+      { clipPath: "inset(0 " + (100 - hi) + "% 0 0)", offset: .65 },
+      { clipPath: "inset(0 " + (100 - x0) + "% 0 0)" }
+    ], opts);
+    const a2 = knob.animate([
+      { left: x0 + "%" },
+      { left: lo + "%", offset: .3 },
+      { left: hi + "%", offset: .65 },
+      { left: x0 + "%" }
+    ], opts);
+    anims = [a1, a2];
+    a1.onfinish = () => { anims = []; animating = false; };
   }, { threshold: .5 });
   io.observe(box);
 }
