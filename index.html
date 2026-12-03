@@ -391,21 +391,20 @@ function slider(box){
   const r = box.querySelector("input");
   const set = () => box.style.setProperty("--x", r.value + "%");
   r.addEventListener("input", set); set();
-  // 画面に入ってきたら、バーを左右に少し揺らして「指で動かせる」ことを伝える（1回だけ・触ったら止める）
-  let done = false, raf = 0;
-  const x0 = parseFloat(r.value) || 50;
-  const stop = () => { if (!done) { done = true; cancelAnimationFrame(raf); r.value = x0; set(); } };
-  r.addEventListener("pointerdown", stop, { once: true });
+  // 画面に入ってきたら、バーをふわっと左右に揺らして「指で動かせる」ことを伝える（入るたび・触ったら止める）
+  let raf = 0, animating = false;
+  r.addEventListener("pointerdown", () => { cancelAnimationFrame(raf); animating = false; });
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const io = new IntersectionObserver(es => {
-    if (done || !es[0].isIntersecting) return;
-    done = true; io.disconnect();
-    const t0 = performance.now(), dur = 1100;
+    if (!es[0].isIntersecting || animating) return;
+    animating = true;
+    const x0 = parseFloat(r.value) || 50;
+    const t0 = performance.now(), dur = 2200, amp = 4;
     const tick = now => {
       const t = Math.min((now - t0) / dur, 1);
-      const off = 6.5 * Math.sin(2 * Math.PI * 1.25 * t) * Math.sin(Math.PI * t);
-      r.value = x0 + off; set();
-      if (t < 1) raf = requestAnimationFrame(tick);
+      const off = amp * Math.sin(2 * Math.PI * t) * Math.sin(Math.PI * t);
+      r.value = Math.max(2, Math.min(98, x0 + off)); set();
+      if (t < 1) raf = requestAnimationFrame(tick); else animating = false;
     };
     raf = requestAnimationFrame(tick);
   }, { threshold: .5 });
