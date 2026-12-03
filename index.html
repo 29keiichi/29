@@ -391,8 +391,8 @@ function slider(box){
   const r = box.querySelector("input");
   const set = () => box.style.setProperty("--x", r.value + "%");
   r.addEventListener("input", set); set();
-  // 画面に入ってきたら、バーをふわっと左右に揺らして「指で動かせる」ことを伝える（入るたび・触ったら止める）
-  // 数字（--x）を書き換える方式は1%刻みでカクつくため、切り替え範囲とバーの位置そのものをアニメーションさせる
+  // 画面に入ってきたら、バーをぽよよーんとバネのように揺らして「指で動かせる」ことを伝える（入るたび・触ったら止める）
+  // 減衰するバネの曲線を細かく刻んでアニメーションさせる
   const bImg = box.querySelector(".b"), knob = box.querySelector(".knob");
   let anims = [], animating = false;
   const cancelHint = () => { anims.forEach(a => a.cancel()); anims = []; animating = false; };
@@ -401,20 +401,19 @@ function slider(box){
   const io = new IntersectionObserver(es => {
     if (!es[0].isIntersecting || animating) return;
     animating = true;
-    const x0 = parseFloat(r.value) || 50, lo = Math.max(2, x0 - 4.5), hi = Math.min(98, x0 + 4.5);
-    const opts = { duration: 2400, easing: "ease-in-out" };
-    const a1 = bImg.animate([
-      { clipPath: "inset(0 " + (100 - x0) + "% 0 0)" },
-      { clipPath: "inset(0 " + (100 - lo) + "% 0 0)", offset: .3 },
-      { clipPath: "inset(0 " + (100 - hi) + "% 0 0)", offset: .65 },
-      { clipPath: "inset(0 " + (100 - x0) + "% 0 0)" }
-    ], opts);
-    const a2 = knob.animate([
-      { left: x0 + "%" },
-      { left: lo + "%", offset: .3 },
-      { left: hi + "%", offset: .65 },
-      { left: x0 + "%" }
-    ], opts);
+    const x0 = parseFloat(r.value) || 50;
+    const N = 60, clipFrames = [], leftFrames = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      let off = -5 * Math.exp(-3.2 * t) * Math.sin(2 * Math.PI * 1.7 * t);
+      if (i === N) off = 0;
+      const x = Math.max(2, Math.min(98, x0 + off));
+      clipFrames.push({ clipPath: "inset(0 " + (100 - x) + "% 0 0)", offset: t });
+      leftFrames.push({ left: x + "%", offset: t });
+    }
+    const opts = { duration: 2600, easing: "linear" };
+    const a1 = bImg.animate(clipFrames, opts);
+    const a2 = knob.animate(leftFrames, opts);
     anims = [a1, a2];
     a1.onfinish = () => { anims = []; animating = false; };
   }, { threshold: .5 });
