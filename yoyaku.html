@@ -294,6 +294,14 @@ render();
     + '</div></div>').join("");
 })();
 
+// トップページの空き状況カレンダーから来たとき（?date=日付）は、その日を第1希望に入れておく
+(() => {
+  const v = new URLSearchParams(location.search).get("date");
+  if (!v) return;
+  const el = $("#f")["date1"];
+  if (el && v >= el.min && (!el.max || v <= el.max)) el.value = v;
+})();
+
 // 空き枠：店長のカレンダーを読んで、埋まっている時間帯を選べなくする（読めなければ今まで通り）
 let SLOTMAP = null;
 const BANDS = ["9時〜12時", "12時〜15時", "15時〜18時", "18時〜21時"];

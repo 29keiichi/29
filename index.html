@@ -200,6 +200,8 @@ dl.info dd{margin:0}
 .avcal td.full .s{color:#b6bec9}
 .avcal td.out .s{color:#d3dae2}
 .avcal td.today{box-shadow:inset 0 0 0 2px var(--navy)}
+.avcal td a{display:block;color:inherit;text-decoration:none;margin:-4px 0 -5px;padding:4px 0 5px;-webkit-tap-highlight-color:transparent}
+.avcal td a:active{background:#e8f1f9}
 .avail-legend{font-size:13px;font-weight:700;color:var(--navy);margin:12px 0 0}
 .avail-note{font-size:12px;color:var(--ink2);margin:6px 0 0}
 #avail .btn{margin-top:14px}
@@ -281,7 +283,7 @@ dl.info dd{margin:0}
   </section>
   <section class="sec" id="avail">
     <h2>空き状況カレンダー</h2>
-    <p>直近の空き状況です。どの時間帯（9:00〜12:00／12:00〜15:00／15:00〜18:00／18:00〜21:00）が空いているかは、予約ページで選べます。</p>
+    <p>直近の空き状況です。○・△の日付の枠をタップすると、その日を第1希望にして予約ページへ進めます。どの時間帯（9:00〜12:00／12:00〜15:00／15:00〜18:00／18:00〜21:00）が空いているかは、予約ページで選べます。</p>
     <div id="availCal"><p class="avail-note">空き状況を読み込んでいます…</p></div>
     <p class="avail-legend">○ 空きあり　△ 残りわずか　× 空きなし</p>
     <p class="avail-note">※ ご予約はご希望日の2日前の21:00まで。前日・当日はお電話でご相談ください。60日後までを表示しています。表示は目安で、ご予約は先着順に確定します。</p>
@@ -508,7 +510,9 @@ const CASES = [
           else { cls = 'few'; s = '△'; }
         }
         if (k === todayK) cls += ' today';
-        html += '<td class="' + cls + '"><span class="d">' + d + '</span><span class="s">' + s + '</span></td>';
+        var inner = '<span class="d">' + d + '</span><span class="s">' + s + '</span>';
+        if (cls.indexOf('ok') === 0 || cls.indexOf('few') === 0) inner = '<a href="yoyaku.html?date=' + k + '" aria-label="' + (m + 1) + '月' + d + '日を第1希望にして予約する">' + inner + '</a>';
+        html += '<td class="' + cls + '">' + inner + '</td>';
         col++;
       }
       while (col < 7) { html += '<td class="out"></td>'; col++; }
