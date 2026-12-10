@@ -21,6 +21,8 @@ h1,h2,h3,h4,.btn,.p,.sum,.tel b{font-family:"M PLUS Rounded 1c","Noto Sans JP",s
 .bar{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--app);z-index:20;background:var(--sky);color:var(--navy);height:calc(54px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;padding:env(safe-area-inset-top) 14px 0}
 .bar .back{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font-size:22px;color:var(--navy);flex:none}
 .bar .shop{font-weight:800;font-size:16px;letter-spacing:.06em;text-decoration:none;color:#fff;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar a.shop{display:flex;align-items:center}
+.bar .bar-logo{height:48px;width:auto;flex:none}
 .bar .shop small{font-weight:600;color:rgba(85,126,166,.65);font-size:11px;margin-left:6px;letter-spacing:0}
 .bar .tel{flex:none;display:flex;align-items:center;gap:4px;text-decoration:none;font-size:12px;font-weight:700;color:var(--navy);background:linear-gradient(180deg,#fff,#e9eff6);border-radius:8px;padding:6px 10px;box-shadow:0 2px 0 rgba(85,126,166,.28)}
 
