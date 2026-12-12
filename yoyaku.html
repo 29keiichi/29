@@ -122,6 +122,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
       <p class="lead">作業にお伺いするために使います。</p>
       <label class="f" for="i_name">お名前<span class="req">必須</span></label>
       <input id="i_name" type="text" name="name" autocomplete="name" placeholder="例：横浜 花子">
+      <label class="f" for="i_name_kana">名字のふりがな<span class="req">必須</span></label>
+      <input id="i_name_kana" type="text" name="name_kana" placeholder="例：よこはま">
       <label class="f" for="i_phone">電話番号<span class="req">必須</span></label>
       <input id="i_phone" type="tel" name="phone" autocomplete="tel" placeholder="例：090-1234-5678">
       <label class="f" for="i_email">メールアドレス<span class="req">必須</span><small>確認メールが届きます</small></label>
@@ -347,7 +349,7 @@ function check(n){
     1: () => (c.aircon.lines.length || c.house.lines.length) ? "" : ["メニューを1つ以上選んでください。", null],
     2: () => { for (const i of [1, 2, 3]) { const el = fm["date" + i]; if (!el.value) return ["第" + i + "希望の日にちを選んでください。", el]; if (el.value < el.min) return ["第" + i + "希望は " + el.min.replace(/-/g, "/") + " 以降を選んでください。", el]; if (el.max && el.value > el.max) return ["第" + i + "希望は " + el.max.replace(/-/g, "/") + " までで選んでください。", el]; if (SLOTMAP) { const closed = SLOTMAP[el.value]; if (closed) { const t = fm.querySelector("input[name=time" + i + "]:checked").value; const bi = BANDS.indexOf(t); if (bi >= 0 && closed[bi]) return ["第" + i + "希望の時間帯は、すでに予定が入っています。", el]; if (bi < 0 && closed.every(Boolean)) return ["第" + i + "希望の日は、すでにスケジュールが埋まっております。", el]; } } } return ""; },
     3: () => {
-      const L = { name: "お名前", phone: "電話番号", email: "メールアドレス", city: "市区町村", address: "ご住所" };
+      const L = { name: "お名前", name_kana: "名字のふりがな", phone: "電話番号", email: "メールアドレス", city: "市区町村", address: "ご住所" };
       for (const k in L) { const el = fm[k]; if (!el.value.trim()) return [L[k] + "を入れてください。", el]; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fm.email.value.trim())) return ["メールアドレスの形をご確認ください。", fm.email];
       if (!fm.querySelector("input[name=housing]:checked")) return ["お住まいのタイプを選んでください。", $("#housing")];
@@ -395,7 +397,7 @@ function buildConfirm(){
   ["aircon", "house"].forEach(cat => c[cat].lines.forEach(x => { h += l(x.name + (x.consult ? "" : " ×" + x.qty), x.consult ? "ご相談" : (x.amount < 0 ? "−" + yen(-x.amount) : yen(x.amount))); }));
   h += '</div><div class="total-big"><span>合計（税込）</span><b>' + yen(c.total) + '</b></div>';
   h += '<div class="conf"><h2>希望日' + goto(2) + '</h2>' + l("第1希望", d(1)) + l("第2希望", d(2)) + l("第3希望", d(3)) + '</div>';
-  h += '<div class="conf"><h2>お客さま' + goto(3) + '</h2>' + l("お名前", fm.name.value) + l("電話番号", fm.phone.value) + l("メール", fm.email.value)
+  h += '<div class="conf"><h2>お客さま' + goto(3) + '</h2>' + l("お名前", fm.name.value + "（" + fm.name_kana.value + "）") + l("電話番号", fm.phone.value) + l("メール", fm.email.value)
     + l("ご住所", (fm.zip.value ? "〒" + fm.zip.value + " " : "") + fm.city.value + " " + fm.address.value)
     + l("住まい", fm.querySelector("input[name=housing]:checked").value) + l("駐車場", fm.querySelector("input[name=parking]:checked").value)
     + (fm.querySelector("input[name=outdoor]:checked") ? l("室外機の場所", fm.querySelector("input[name=outdoor]:checked").value) : "")
@@ -422,6 +424,7 @@ $("#next").addEventListener("click", async () => {
   const fm = $("#f"), c = calc(), btn = $("#next");
   const data = Object.fromEntries(new FormData(fm).entries());
   if (data.outdoor) data.note = ("室外機の設置場所：" + data.outdoor + (data.note ? "\n" + data.note : ""));
+  if (data.name_kana) data.note = ("名字のふりがな：" + data.name_kana + (data.note ? "\n" + data.note : ""));
   Object.assign(data, {
     aircon_items: c.airconText, house_items: c.houseText,
     aircon_total: c.aircon.total, house_total: c.house.total, total: c.total,
