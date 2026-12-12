@@ -85,6 +85,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
 .fullnote{background:#fff1ee;color:#c0392b;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700}
 .msg{display:none;padding:12px 14px;border-radius:10px;margin-top:12px;font-size:14px;background:#fff1ee;color:var(--ng)}
 .msg.show{display:block}
+.err{color:var(--ng);font-size:13px;font-weight:700;margin:6px 0 0}
+.savebar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink2)}
+.savebar button{flex:none;border:1px solid var(--ac);color:var(--ac);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:12px;cursor:pointer}
 
 .done{text-align:center;padding:40px 20px}
 .done .ic{width:72px;height:72px;border-radius:50%;background:var(--ac);color:#fff;font-size:38px;display:grid;place-items:center;margin:0 auto 14px}
@@ -100,6 +103,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
     <a class="tel" href="tel:08066775431">☎ 電話する</a>
   </header>
   <div class="steps" id="steps"><div class="on">メニュー</div><div>希望日</div><div>お客さま</div><div>確認</div></div>
+  <div class="savebar"><span id="saveState">入力内容はこの端末に自動で保存されます（写真は除く）</span><button type="button" id="saveBtn">保存してあとで続ける</button></div>
 
   <form id="f" novalidate>
     <!-- 1. メニュー -->
@@ -147,6 +151,20 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
         <label><input type="radio" name="housing" value="戸建て">戸建て</label>
         <label><input type="radio" name="housing" value="マンション・アパート">マンション・アパート</label>
         <label><input type="radio" name="housing" value="その他（店舗・事務所など）">その他（店舗・事務所など）</label>
+      </div>
+      <div id="buildingBox" hidden>
+        <label class="f" for="i_building">建物名（マンション・アパート・ビル名）<span class="req">必須</span></label>
+        <input id="i_building" type="text" name="building" placeholder="例：センターフォートA">
+        <label class="f" for="i_room">部屋番号<span class="req">必須</span><small>忘れずに入れてくださいね</small></label>
+        <input id="i_room" type="text" name="room" inputmode="numeric" placeholder="例：807">
+        <span class="f">エレベーター<span class="req">必須</span></span>
+        <div class="opts g2" id="elevator">
+          <label><input type="radio" name="elevator" value="あり">あり</label>
+          <label><input type="radio" name="elevator" value="なし">なし</label>
+          <label><input type="radio" name="elevator" value="わからない">わからない</label>
+        </div>
+        <label class="f" for="i_floor">何階ですか<small>エレベーターがない場合は特に教えてください</small></label>
+        <input id="i_floor" type="text" name="floor" inputmode="numeric" placeholder="例：3階">
       </div>
       <span class="f">駐車場<span class="req">必須</span></span>
       <div class="opts" id="parking">
@@ -209,7 +227,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
 // TODO: イチローのGASを作成・デプロイしたら、下の仮の値を本物のURL（.../exec）に差し替えること。
 // それまでは予約フォームの送信はエラーになります。
 const GAS_URL = "https://script.google.com/macros/s/AKfycbxYpx-0UCPqFfXUnYZ_s_sPphdUE_3vPuTIjWiaMkCcP2TYLJhqLSwv65QpujCQUhjw/exec";
-const TIMES = ["9時〜12時", "12時〜15時", "15時〜18時", "18時〜21時", "どの時間でもよい"];
+const TIMES = ["9時〜12時", "12時〜15時", "15時〜18時", "どの時間でもよい"];
 const NEXT_LABEL = { 1: "希望日を選ぶ", 2: "お客さま情報へ", 3: "内容を確認する", 4: "この内容で予約する" };
 
 const $ = s => document.querySelector(s);
@@ -349,7 +367,7 @@ function renderUnits(){
     d.innerHTML = '<h2>' + i + '台目のエアコン</h2>'
       + '<label class="f">メーカー・型式・製造年<small>わかる範囲で</small></label>'
       + '<input type="text" class="u-model" placeholder="例：ダイキン AN22XXX 2019年製">'
-      + '<p class="note">型式はエアコンの真下のシールに書いてあります。見えにくい場所なので、無理のない範囲で大丈夫ですよ。</p>'
+      + '<p class="note">型式はエアコンの真下、底面に貼ってあるシールから確認できます。</p>'
       + '<label class="f">エアコンの写真<small>あれば</small></label>'
       + '<p class="note" style="margin:0 0 6px">エアコン全体が写った写真があると、機種の確認がスムーズです。</p>'
       + '<input type="file" class="u-photo" accept="image/*"><p class="note u-ph"></p>'
@@ -393,25 +411,47 @@ $("#i_zip").addEventListener("input", async e => {
   } catch (_) { $("#zipNote").textContent = ""; }
 });
 
+
+// マンション・アパート・ビルのときだけ、建物名・部屋番号・エレベーターを聞く
+function syncBuilding(){
+  const h = $("#f").querySelector("input[name=housing]:checked");
+  $("#buildingBox").hidden = !h || h.value === "戸建て";
+}
+$("#housing").addEventListener("change", syncBuilding);
+
 // 入力チェック（スマホは吹き出しが出ないことがあるので、自分でチェックする）
 function check(n){
   const fm = $("#f"), c = calc();
   const need = {
     1: () => (c.aircon.lines.length || c.house.lines.length) ? "" : ["メニューを1つ以上選んでください。", null],
-    2: () => { for (const i of [1, 2, 3]) { const el = fm["date" + i]; if (!el.value) return ["第" + i + "希望日の日にちを選んでください。", el]; if (el.value < el.min) return ["第" + i + "希望日は " + el.min.replace(/-/g, "/") + " 以降を選んでください。", el]; if (el.max && el.value > el.max) return ["第" + i + "希望日は " + el.max.replace(/-/g, "/") + " までで選んでください。", el]; if (SLOTMAP) { const closed = SLOTMAP[el.value]; if (closed) { const t = fm.querySelector("input[name=time" + i + "]:checked").value; const bi = BANDS.indexOf(t); if (bi >= 0 && closed[bi]) return ["第" + i + "希望日の時間帯は、すでに予定が入っています。", el]; if (bi < 0 && closed.every(Boolean)) return ["第" + i + "希望日は、すでにスケジュールが埋まっております。", el]; } } } return ""; },
+    2: () => { for (const i of [1, 2, 3]) { const el = fm["date" + i]; if (!el.value) return ["第" + i + "希望日の日にちを選んでください。", el]; if (el.value < el.min) return ["第" + i + "希望日は " + el.min.replace(/-/g, "/") + " 以降を選んでください。", el]; if (el.max && el.value > el.max) return ["第" + i + "希望日は " + el.max.replace(/-/g, "/") + " までで選んでください。", el]; if (SLOTMAP) { const closed = SLOTMAP[el.value]; if (closed) { const t = fm.querySelector("input[name=time" + i + "]:checked").value; const bi = BANDS.indexOf(t); if (bi >= 0 && closed[bi]) return ["第" + i + "希望日の時間帯は、すでに予定が入っています。", el]; if (bi < 0 && closed.every(Boolean)) return ["第" + i + "希望日は、すでにスケジュールが埋まっております。", el]; } } }
+      const ds = [1,2,3].map(i => fm["date"+i].value);
+      for (let i = 0; i < 3; i++) if (ds.indexOf(ds[i]) !== i) return ["第" + (i+1) + "希望日は、ほかの希望日と違う日にちを選んでください。", fm["date"+(i+1)]];
+      return ""; },
     3: () => {
       const L = { name: "お名前", name_kana: "苗字のふりがな", phone: "電話番号", email: "メールアドレス", city: "市区町村", address: "町名と番地" };
       for (const k in L) { const el = fm[k]; if (!el.value.trim()) return [L[k] + "を入れてください。", el]; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fm.email.value.trim())) return ["メールアドレスの形をご確認ください。", fm.email];
+      if (!/[0-9０-９]/.test(fm.address.value) && !fm.address.value.includes("無番地")) return ["町名と番地に、番地の数字まで入れてください（例：日野4-48-5）。", fm.address];
+      const pd = fm.phone.value.replace(/\D/g, "");
+      if (pd.length < 10 || pd.length > 11) return ["電話番号の桁数をご確認ください。", fm.phone];
       if (!fm.querySelector("input[name=housing]:checked")) return ["お住まいのタイプを選んでください。", $("#housing")];
+      const hv = fm.querySelector("input[name=housing]:checked").value;
+      if (hv !== "戸建て") {
+        if (!fm.building.value.trim()) return ["建物名（マンション・アパート・ビル名）を入れてください。", fm.building];
+        if (!fm.room.value.trim()) return ["部屋番号を入れてください。", fm.room];
+        if (!fm.querySelector("input[name=elevator]:checked")) return ["エレベーターの有無を選んでください。", $("#elevator")];
+      }
       if (!fm.querySelector("input[name=parking]:checked")) return ["駐車場について選んでください。", $("#parking")];
       return "";
     }
   };
   const r = need[n] ? need[n]() : "";
   document.querySelectorAll(".bad").forEach(x => x.classList.remove("bad"));
+  document.querySelectorAll(".err").forEach(x => x.remove());
   if (!r) { $("#msg").classList.remove("show"); return true; }
   $("#msg").textContent = "⚠ " + r[0]; $("#msg").classList.add("show");
+  if (r[1]) { const e = document.createElement("p"); e.className = "err"; e.textContent = "⚠ " + r[0]; r[1].insertAdjacentElement("afterend", e); }
   if (r[1]) { r[1].classList.add("bad"); r[1].scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => { try { r[1].focus({ preventScroll: true }); } catch (_) {} }, 300); }
   else window.scrollTo({ top: 0, behavior: "smooth" });
   return false;
@@ -472,6 +512,8 @@ function buildConfirm(){
   h += '<div class="conf"><h2>希望日' + goto(2) + '</h2>' + l("第1希望日", d(1)) + l("第2希望日", d(2)) + l("第3希望日", d(3)) + '</div>';
   h += '<div class="conf"><h2>お客さま' + goto(3) + '</h2>' + l("お名前", fm.name.value + "（" + fm.name_kana.value + "）") + l("電話番号", fm.phone.value) + l("メール", fm.email.value)
     + l("ご住所", (fm.zip.value ? "〒" + fm.zip.value + " " : "") + fm.city.value + " " + fm.address.value)
+    + (fm.building.value ? l("建物名・部屋番号", fm.building.value + (fm.room.value ? " " + fm.room.value + "号室" : "")) : "")
+    + (fm.querySelector("input[name=elevator]:checked") ? l("エレベーター", fm.querySelector("input[name=elevator]:checked").value + (fm.floor.value ? "（" + fm.floor.value + "）" : "")) : "")
     + l("住まい", fm.querySelector("input[name=housing]:checked").value) + l("駐車場", fm.querySelector("input[name=parking]:checked").value)
     + (fm.querySelector("input[name=outdoor]:checked") ? l("室外機の場所", fm.querySelector("input[name=outdoor]:checked").value) : "")
     + (unitModels().length ? l("エアコン", unitModels().join("\n")) : "") + (photosChosen() ? l("写真", photosChosen()) : "") + (fm.note.value ? l("ご要望", fm.note.value) : "") + '</div>';
@@ -488,14 +530,62 @@ function go(n){
   $("#next").textContent = NEXT_LABEL[n] || "";
   $("#back").setAttribute("href", n === 1 || n === 5 ? "index.html" : "#");
   if (n === 4) buildConfirm();
+  saveDraft(false);
   window.scrollTo({ top: 0 });
 }
 $("#back").addEventListener("click", e => { if (step > 1 && step < 5) { e.preventDefault(); go(step - 1); } });
+
+
+// 入力内容の保存（この端末の中だけ。写真は保存できません）
+const DRAFT_KEY = "ichiro-yoyaku-draft-v1";
+let draftReady = false;
+function saveDraft(manual){
+  if (!draftReady && !manual) return;
+  const fm = $("#f"), fields = {};
+  ["name","name_kana","phone","email","zip","city","address","building","room","floor","note","date1","date2","date3"].forEach(k => { if (fm[k]) fields[k] = fm[k].value; });
+  const radios = {};
+  ["housing","parking","outdoor","elevator","time1","time2","time3"].forEach(k => { const el = fm.querySelector("input[name=" + k + "]:checked"); if (el) radios[k] = el.value; });
+  const models = [...document.querySelectorAll(".u-model")].map(el => el.value);
+  const has = Object.values(st).some(v => v > 0) || Object.values(fields).some(v => v && v.trim());
+  try {
+    if (has) localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), step, st, fields, radios, models }));
+    else localStorage.removeItem(DRAFT_KEY);
+    $("#saveState").textContent = has ? "入力内容を保存しました（写真は除く）" : "入力内容はこの端末に自動で保存されます（写真は除く）";
+  } catch (_) {}
+}
+function restoreDraft(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (_) {}
+  if (!d || Date.now() - d.at > 30 * 24 * 3600 * 1000) { draftReady = true; return; }
+  const params = new URLSearchParams(location.search);
+  Object.assign(st, d.st || {});
+  render();
+  const fm = $("#f");
+  Object.entries(d.fields || {}).forEach(([k, v]) => { if (fm[k] && v) fm[k].value = v; });
+  Object.entries(d.radios || {}).forEach(([k, v]) => { const el = fm.querySelector("input[name=" + k + "][value=\"" + v + "\"]"); if (el) el.checked = true; });
+  (d.models || []).forEach((v, i) => { const el = document.querySelectorAll(".u-model")[i]; if (el) el.value = v; });
+  if (params.get("date")) { const el = fm.date1; if (el && params.get("date") >= el.min) el.value = params.get("date"); }
+  if (params.get("add")) render();
+  syncBuilding();
+  draftReady = true;
+  $("#saveState").innerHTML = "保存した入力内容を復元しました（写真は除く）　<a href=\"#\" id=\"clearDraft\">最初からやり直す</a>";
+  const cd = $("#clearDraft");
+  if (cd) cd.addEventListener("click", e => { e.preventDefault(); try { localStorage.removeItem(DRAFT_KEY); } catch (_) {} location.href = "yoyaku.html"; });
+  if (d.step && d.step > 1 && d.step < 5) go(d.step);
+}
+$("#f").addEventListener("input", () => saveDraft(false));
+$("#f").addEventListener("change", () => saveDraft(false));
+$("#panes").addEventListener("click", () => setTimeout(() => saveDraft(false), 0));
+$("#saveBtn").addEventListener("click", () => { draftReady = true; saveDraft(true); location.href = "index.html"; });
+restoreDraft();
+[1, 2, 3].forEach(applySlots);
 
 $("#next").addEventListener("click", async () => {
   if (step < 4) { if (check(step)) go(step + 1); return; }
   const fm = $("#f"), c = calc(), btn = $("#next");
   const data = Object.fromEntries(new FormData(fm).entries());
+  if (data.building) data.address = data.address + " " + data.building + (data.room ? " " + data.room + "号室" : "");
+  if (data.elevator) data.note = ("エレベーター：" + data.elevator + (data.floor ? "（" + data.floor + "）" : "") + (data.note ? "\n" + data.note : ""));
   if (data.outdoor) data.note = ("室外機の設置場所：" + data.outdoor + (data.note ? "\n" + data.note : ""));
   if (data.name_kana) data.note = ("苗字のふりがな：" + data.name_kana + (data.note ? "\n" + data.note : ""));
   Object.assign(data, {
@@ -514,6 +604,7 @@ $("#next").addEventListener("click", async () => {
     const txt = await r.text();
     let j; try { j = JSON.parse(txt); } catch (_) { j = { ok: true, id: "" }; }
     if (!j.ok) throw new Error(j.error || "送信失敗");
+    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
     $("#doneNo").textContent = j.id ? "受付番号 " + j.id : "確認メールをご覧ください";
     go(5);
   } catch (err) {

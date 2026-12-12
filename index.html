@@ -229,6 +229,7 @@ dl.info dd{margin:0}
     <div class="p"><small>壁掛けエアコン 1台</small><b>¥9,000<small>（税込）</small></b></div>
     <a class="btn" href="#price">料金を見る</a>
   </div>
+  <div id="resumeBox" hidden style="margin:12px 0;padding:12px;background:#fff8e6;border:1px solid #ecd9a0;border-radius:12px"><b>保存した予約の入力内容があります</b><p style="margin:6px 0 10px;font-size:14px">途中まで入力した内容から、そのまま続けられます。</p><a class="btn" href="yoyaku.html">保存した入力内容から予約を続ける</a></div>
   <div class="tags"><span>写真の店長が伺います</span><span>ネット予約OK</span><span>電話予約OK</span><span>LINE予約OK</span><span>毎日営業</span></div>
 
   <section class="sec">
@@ -541,6 +542,12 @@ const CASES = [
     }
   },{passive:true});
 })();
+</script>
+<script>
+try {
+  var d = JSON.parse(localStorage.getItem("ichiro-yoyaku-draft-v1") || "null");
+  if (d && Date.now() - d.at < 30 * 24 * 3600 * 1000) document.getElementById("resumeBox").hidden = false;
+} catch (e) {}
 </script>
 </body>
 <!-- deploy retry 01:22 -->
