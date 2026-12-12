@@ -130,7 +130,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
       <input id="i_phone" type="tel" name="phone" autocomplete="tel" placeholder="例：090-1234-5678">
       <label class="f" for="i_email">メールアドレス<span class="req">必須</span><small>確認メールが届きます</small></label>
       <input id="i_email" type="email" name="email" autocomplete="email" placeholder="例：hanako@example.com">
-      <label class="f" for="i_zip">郵便番号<small>入れると住所が自動で入ります</small></label>
+      <span class="f" style="font-size:16px;margin-top:22px">住所</span>
+      <label class="f" for="i_zip" style="margin-top:8px">郵便番号<small>入れると住所が自動で入ります</small></label>
       <input id="i_zip" type="text" name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="例：234-0051">
       <p class="note" id="zipNote"></p>
       <label class="f" for="i_city">市区町村<span class="req">必須</span></label>
@@ -139,8 +140,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
         <option>横浜市鶴見区</option><option>横浜市神奈川区</option><option>横浜市西区</option><option>横浜市中区</option><option>横浜市南区</option><option>横浜市港南区</option><option>横浜市保土ケ谷区</option><option>横浜市旭区</option><option>横浜市磯子区</option><option>横浜市金沢区</option><option>横浜市港北区</option><option>横浜市緑区</option><option>横浜市青葉区</option><option>横浜市都筑区</option><option>横浜市戸塚区</option><option>横浜市栄区</option><option>横浜市泉区</option><option>横浜市瀬谷区</option><option>川崎市川崎区</option><option>川崎市幸区</option><option>川崎市中原区</option><option>川崎市高津区</option><option>川崎市宮前区</option><option>川崎市多摩区</option><option>川崎市麻生区</option>
         <option>横須賀市</option><option>三浦市</option><option>藤沢市</option><option>茅ヶ崎市</option><option>鎌倉市</option><option>逗子市</option><option>三浦郡葉山町</option><option>平塚市（出張費込み）</option><option>相模原市（出張費込み）</option><option>大和市（出張費込み）</option><option>綾瀬市（出張費込み）</option><option>海老名市（出張費込み）</option><option>座間市（出張費込み）</option><option>厚木市（出張費込み）</option><option>伊勢原市（出張費込み）</option><option>寒川町（出張費込み）</option><option>東京都内（出張費込み）</option><option>その他（ご相談）</option>
       </select>
-      <label class="f" for="i_addr">ご住所<span class="req">必須</span></label>
-      <input id="i_addr" type="text" name="address" autocomplete="street-address" placeholder="町名・番地・建物名・部屋番号">
+      <label class="f" for="i_addr">町名と番地<span class="req">必須</span></label>
+      <input id="i_addr" type="text" name="address" autocomplete="street-address" placeholder="例：日野4-48-5　建物名・部屋番号もあれば">
       <span class="f">お住まいのタイプ<span class="req">必須</span></span>
       <div class="opts" id="housing">
         <label><input type="radio" name="housing" value="戸建て">戸建て</label>
@@ -163,8 +164,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
         <label><input type="radio" name="outdoor" value="室外機清掃なし">室外機清掃なし</label>
       </div>
       <div id="units"></div>
-      <label class="f" for="i_note">ご要望・ご質問</label>
-      <textarea id="i_note" name="note" placeholder="設置場所、気になること（におい・効きが悪い など）"></textarea>
+      <label class="f" for="i_note">ご要望・ご質問<small>あれば</small></label>
+      <textarea id="i_note" name="note" placeholder="例：においが気になる／効きが悪い／水漏れする／音が気になる／何時までに終わらせてほしい など"></textarea>
     </section>
 
     <!-- 4. 確認 -->
@@ -348,12 +349,11 @@ function renderUnits(){
     d.innerHTML = '<h2>' + i + '台目のエアコン</h2>'
       + '<label class="f">メーカー・型式・製造年<small>わかる範囲で</small></label>'
       + '<input type="text" class="u-model" placeholder="例：ダイキン AN22XXX 2019年製">'
-      + '<p class="note">エアコンの真下のシールに書いてあります。</p>'
+      + '<p class="note">型式はエアコンの真下のシールに書いてあります。見えにくい場所なので、無理のない範囲で大丈夫ですよ。</p>'
       + '<label class="f">エアコンの写真<small>あれば</small></label>'
       + '<p class="note" style="margin:0 0 6px">エアコン全体が写った写真があると、機種の確認がスムーズです。</p>'
       + '<input type="file" class="u-photo" accept="image/*"><p class="note u-ph"></p>'
-      + '<label class="f">リモコンの写真<small>あれば</small></label>'
-      + '<input type="file" class="u-remote" accept="image/*"><p class="note u-rh"></p>';
+;
     d.querySelectorAll("input[type=file]").forEach(inp => inp.addEventListener("change", () => {
       inp.nextElementSibling.textContent = inp.files[0] ? "✓ " + inp.files[0].name : "";
     }));
@@ -364,8 +364,7 @@ function renderUnits(){
 const unitModels = () => [...document.querySelectorAll(".u-model")].map((el, i) => el.value.trim() ? (i + 1) + "台目：" + el.value.trim() : "").filter(Boolean);
 const photosChosen = () => {
   const u = [...document.querySelectorAll(".u-photo")].map((el, i) => el.files.length ? (i + 1) + "台目エアコン全体" : "").filter(Boolean);
-  const r = [...document.querySelectorAll(".u-remote")].map((el, i) => el.files.length ? (i + 1) + "台目リモコン" : "").filter(Boolean);
-  return u.concat(r).join("・");
+  return u.join("・");
 };
 
 // 郵便番号から住所を自動入力（zipcloud）
@@ -376,7 +375,7 @@ $("#i_zip").addEventListener("input", async e => {
   try {
     const j = await (await fetch("https://zipcloud.ibsnet.co.jp/api/search?zipcode=" + digits)).json();
     const r = j && j.results && j.results[0];
-    if (!r) { $("#zipNote").textContent = "住所が見つかりませんでした。市区町村とご住所を入れてください。"; return; }
+    if (!r) { $("#zipNote").textContent = "住所が見つかりませんでした。市区町村と町名・番地を入れてください。"; return; }
     e.target.value = digits.slice(0, 3) + "-" + digits.slice(3);
     const cityEl = $("#i_city"), addrEl = $("#i_addr");
     const opts = [...cityEl.options].map(o => o.value || o.textContent);
@@ -401,7 +400,7 @@ function check(n){
     1: () => (c.aircon.lines.length || c.house.lines.length) ? "" : ["メニューを1つ以上選んでください。", null],
     2: () => { for (const i of [1, 2, 3]) { const el = fm["date" + i]; if (!el.value) return ["第" + i + "希望日の日にちを選んでください。", el]; if (el.value < el.min) return ["第" + i + "希望日は " + el.min.replace(/-/g, "/") + " 以降を選んでください。", el]; if (el.max && el.value > el.max) return ["第" + i + "希望日は " + el.max.replace(/-/g, "/") + " までで選んでください。", el]; if (SLOTMAP) { const closed = SLOTMAP[el.value]; if (closed) { const t = fm.querySelector("input[name=time" + i + "]:checked").value; const bi = BANDS.indexOf(t); if (bi >= 0 && closed[bi]) return ["第" + i + "希望日の時間帯は、すでに予定が入っています。", el]; if (bi < 0 && closed.every(Boolean)) return ["第" + i + "希望日は、すでにスケジュールが埋まっております。", el]; } } } return ""; },
     3: () => {
-      const L = { name: "お名前", name_kana: "苗字のふりがな", phone: "電話番号", email: "メールアドレス", city: "市区町村", address: "ご住所" };
+      const L = { name: "お名前", name_kana: "苗字のふりがな", phone: "電話番号", email: "メールアドレス", city: "市区町村", address: "町名と番地" };
       for (const k in L) { const el = fm[k]; if (!el.value.trim()) return [L[k] + "を入れてください。", el]; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fm.email.value.trim())) return ["メールアドレスの形をご確認ください。", fm.email];
       if (!fm.querySelector("input[name=housing]:checked")) return ["お住まいのタイプを選んでください。", $("#housing")];
@@ -507,9 +506,8 @@ $("#next").addEventListener("click", async () => {
   });
   btn.disabled = true; btn.textContent = "送信中…";
   data.model = unitModels().join(" / ");
-  const pu = await photosData(".u-photo"), pr = await photosData(".u-remote");
+  const pu = await photosData(".u-photo");
   if (pu) data.photo_unit = pu;
-  if (pr) data.photo_remote = pr;
   try {
     const r = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
     // スマホでは返事が読めないことがあるため、読めないときは受け付け済みとして扱う
