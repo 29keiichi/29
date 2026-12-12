@@ -148,6 +148,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
         <label><input type="radio" name="parking" value="なし（近くの有料パーキング）">なし（近くの有料パーキング・代金はご負担）</label>
         <label><input type="radio" name="parking" value="わからない・相談したい">わからない・相談したい</label>
       </div>
+      <span class="f">室外機の設置場所<small>室外機清掃をご依頼の方</small></span>
+      <p class="note" style="margin:0 0 6px">家の裏側や細い通路を通る場所にある場合は、作業時間の目安が変わることがあります。</p>
+      <div class="opts" id="outdoor">
+        <label><input type="radio" name="outdoor" value="ベランダ">ベランダ</label>
+        <label><input type="radio" name="outdoor" value="庭・玄関の横">庭・玄関の横</label>
+        <label><input type="radio" name="outdoor" value="家の裏側・横の細い通路">家の裏側・横の細い通路</label>
+        <label><input type="radio" name="outdoor" value="屋根・壁掛け">屋根・壁掛け</label>
+        <label><input type="radio" name="outdoor" value="室外機清掃なし">室外機清掃なし</label>
+      </div>
       <label class="f" for="i_model">エアコンのメーカー・型式・製造年<small>わかる範囲で</small></label>
       <input id="i_model" type="text" name="model" placeholder="例：ダイキン AN22XXX 2019年製">
       <p class="note">エアコンの真下のシールに書いてあります。</p>
@@ -389,6 +398,7 @@ function buildConfirm(){
   h += '<div class="conf"><h2>お客さま' + goto(3) + '</h2>' + l("お名前", fm.name.value) + l("電話番号", fm.phone.value) + l("メール", fm.email.value)
     + l("ご住所", (fm.zip.value ? "〒" + fm.zip.value + " " : "") + fm.city.value + " " + fm.address.value)
     + l("住まい", fm.querySelector("input[name=housing]:checked").value) + l("駐車場", fm.querySelector("input[name=parking]:checked").value)
+    + (fm.querySelector("input[name=outdoor]:checked") ? l("室外機の場所", fm.querySelector("input[name=outdoor]:checked").value) : "")
     + (fm.model.value ? l("エアコン", fm.model.value) : "") + (photosChosen() ? l("写真", photosChosen()) : "") + (fm.note.value ? l("ご要望", fm.note.value) : "") + '</div>';
   $("#confirm").innerHTML = h;
 }
@@ -411,6 +421,7 @@ $("#next").addEventListener("click", async () => {
   if (step < 4) { if (check(step)) go(step + 1); return; }
   const fm = $("#f"), c = calc(), btn = $("#next");
   const data = Object.fromEntries(new FormData(fm).entries());
+  if (data.outdoor) data.note = ("室外機の設置場所：" + data.outdoor + (data.note ? "\n" + data.note : ""));
   Object.assign(data, {
     aircon_items: c.airconText, house_items: c.houseText,
     aircon_total: c.aircon.total, house_total: c.house.total, total: c.total,
