@@ -86,7 +86,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
 .msg{display:none;padding:12px 14px;border-radius:10px;margin-top:12px;font-size:14px;background:#fff1ee;color:var(--ng)}
 .msg.show{display:block}
 .btn{-webkit-tap-highlight-color:transparent;transition:transform .06s,box-shadow .06s}
-.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2f7fb8}
+.btn:active,.btn.pressed{transform:translateY(3px);box-shadow:0 2px 0 #2f7fb8}
 .err{color:var(--ng);font-size:13px;font-weight:700;margin:6px 0 0}
 .savebar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink2)}
 .savebar button{flex:none;border:1px solid var(--ac);color:var(--ac);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:12px;cursor:pointer}
@@ -587,7 +587,11 @@ $("#f").addEventListener("input", () => saveDraft(false));
 $("#f").addEventListener("change", () => saveDraft(false));
 $("#panes").addEventListener("click", () => setTimeout(() => saveDraft(false), 0));
 $("#saveBtn").addEventListener("click", () => { draftReady = true; saveDraft(true); location.href = "index.html"; });
-document.addEventListener("touchstart", () => {}, { passive: true });
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest(".btn"); if (!b) return;
+  b.classList.add("pressed");
+  setTimeout(() => b.classList.remove("pressed"), 180);
+});
 restoreDraft();
 [1, 2, 3].forEach(applySlots);
 
