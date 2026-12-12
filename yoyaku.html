@@ -105,7 +105,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
     <a class="tel" href="tel:08066775431">☎ 電話する</a>
   </header>
   <div class="steps" id="steps"><div class="on">メニュー</div><div>希望日</div><div>お客さま</div><div>確認</div></div>
-  <div class="savebar"><span id="saveState">入力内容はこの端末に自動で保存されます（写真は除く）</span><button type="button" id="saveBtn">保存してあとで続ける</button></div>
+  <div class="savebar"><span id="saveState">入力内容はこの端末に自動で保存されます（写真は除く）</span><span style="display:flex;gap:6px;flex:none"><button type="button" id="clearBtn" hidden>保存を消す</button><button type="button" id="saveBtn">保存してあとで続ける</button></span></div>
 
   <form id="f" novalidate>
     <!-- 1. メニュー -->
@@ -570,6 +570,7 @@ function saveDraft(manual){
     if (has) localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), step, st, fields, radios, models }));
     else localStorage.removeItem(DRAFT_KEY);
     $("#saveState").textContent = has ? "入力内容を保存しました（写真は除く）" : "入力内容はこの端末に自動で保存されます（写真は除く）";
+    $("#clearBtn").hidden = !has;
   } catch (_) {}
 }
 function restoreDraft(){
@@ -590,12 +591,14 @@ function restoreDraft(){
   $("#saveState").innerHTML = "保存した入力内容を復元しました（写真は除く）　<a href=\"#\" id=\"clearDraft\">最初からやり直す</a>";
   const cd = $("#clearDraft");
   if (cd) cd.addEventListener("click", e => { e.preventDefault(); try { localStorage.removeItem(DRAFT_KEY); } catch (_) {} location.href = "yoyaku.html"; });
+  $("#clearBtn").hidden = false;
   if (d.step && d.step > 1 && d.step < 5) go(d.step);
 }
 $("#f").addEventListener("input", () => saveDraft(false));
 $("#f").addEventListener("change", () => saveDraft(false));
 $("#panes").addEventListener("click", () => setTimeout(() => saveDraft(false), 0));
 $("#saveBtn").addEventListener("click", () => { draftReady = true; saveDraft(true); location.href = "index.html"; });
+$("#clearBtn").addEventListener("click", () => { if (!confirm("保存した入力内容を消しますか？")) return; try { localStorage.removeItem(DRAFT_KEY); } catch (_) {} location.href = "yoyaku.html"; });
 document.addEventListener("pointerdown", e => {
   const b = e.target.closest(".btn"); if (!b) return;
   b.classList.add("pressed");

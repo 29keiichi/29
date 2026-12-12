@@ -229,7 +229,7 @@ dl.info dd{margin:0}
     <div class="p"><small>壁掛けエアコン 1台</small><b>¥9,000<small>（税込）</small></b></div>
     <a class="btn" href="#price">料金を見る</a>
   </div>
-  <div id="resumeBox" hidden style="margin:12px 0;padding:12px;background:#fff8e6;border:1px solid #ecd9a0;border-radius:12px"><b>保存した予約の入力内容があります</b><p style="margin:6px 0 10px;font-size:14px">途中まで入力した内容から、そのまま続けられます。</p><a class="btn" href="yoyaku.html">保存した入力内容から予約を続ける</a></div>
+  <div id="resumeBox" hidden style="margin:12px 0;padding:12px;background:#fff8e6;border:1px solid #ecd9a0;border-radius:12px"><b>保存した予約の入力内容があります</b><p style="margin:6px 0 10px;font-size:14px">途中まで入力した内容から、そのまま続けられます。</p><a class="btn" href="yoyaku.html">保存した入力内容から予約を続ける</a> <button type="button" id="clearDraftTop" style="border:1px solid #c9a94e;color:#8a6d1f;background:#fff;border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer">保存を消す</button></div>
   <div class="tags"><span>写真の店長が伺います</span><span>ネット予約OK</span><span>電話予約OK</span><span>LINE予約OK</span><span>毎日営業</span></div>
 
   <section class="sec">
@@ -547,6 +547,8 @@ const CASES = [
 try {
   var d = JSON.parse(localStorage.getItem("ichiro-yoyaku-draft-v1") || "null");
   if (d && Date.now() - d.at < 30 * 24 * 3600 * 1000) document.getElementById("resumeBox").hidden = false;
+  var cb = document.getElementById("clearDraftTop");
+  if (cb) cb.addEventListener("click", function(){ if (!confirm("保存した入力内容を消しますか？")) return; try { localStorage.removeItem("ichiro-yoyaku-draft-v1"); } catch (e) {} document.getElementById("resumeBox").hidden = true; });
 } catch (e) {}
 </script>
 </body>
