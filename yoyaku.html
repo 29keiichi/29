@@ -146,6 +146,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
       </select>
       <label class="f" for="i_addr">町名と番地<span class="req">必須</span></label>
       <input id="i_addr" type="text" name="address" autocomplete="street-address" placeholder="例：日野4-48-5　建物名・部屋番号もあれば">
+      <label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:14px"><input type="checkbox" id="i_noban" name="noban" value="番地がない住所" style="width:20px;height:20px">番地がない住所です</label>
       <span class="f">お住まいのタイプ<span class="req">必須</span></span>
       <div class="opts" id="housing">
         <label><input type="radio" name="housing" value="戸建て">戸建て</label>
@@ -227,7 +228,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
 // TODO: イチローのGASを作成・デプロイしたら、下の仮の値を本物のURL（.../exec）に差し替えること。
 // それまでは予約フォームの送信はエラーになります。
 const GAS_URL = "https://script.google.com/macros/s/AKfycbxYpx-0UCPqFfXUnYZ_s_sPphdUE_3vPuTIjWiaMkCcP2TYLJhqLSwv65QpujCQUhjw/exec";
-const TIMES = ["9時〜12時", "12時〜15時", "15時〜18時", "どの時間でもよい"];
+const TIMES = ["9時〜12時", "12時〜15時", "15時〜18時", "18時〜21時", "どの時間でもよい"];
 const NEXT_LABEL = { 1: "希望日を選ぶ", 2: "お客さま情報へ", 3: "内容を確認する", 4: "この内容で予約する" };
 
 const $ = s => document.querySelector(s);
@@ -331,7 +332,13 @@ render();
 let SLOTMAP = null;
 const BANDS = ["9時〜12時", "12時〜15時", "15時〜18時", "18時〜21時"];
 function applySlots(i){
-  if (!SLOTMAP) return;
+  if (!SLOTMAP) {
+    $("#f").querySelectorAll("input[name=time" + i + "]").forEach(r => {
+      const off = r.value === "18時〜21時";
+      r.disabled = off; r.closest("label").classList.toggle("off", off);
+    });
+    return;
+  }
   const fm = $("#f"), closed = SLOTMAP[fm["date" + i].value] || null;
   const radios = fm.querySelectorAll("input[name=time" + i + "]");
   radios.forEach(r => {
@@ -432,7 +439,7 @@ function check(n){
       const L = { name: "お名前", name_kana: "苗字のふりがな", phone: "電話番号", email: "メールアドレス", city: "市区町村", address: "町名と番地" };
       for (const k in L) { const el = fm[k]; if (!el.value.trim()) return [L[k] + "を入れてください。", el]; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fm.email.value.trim())) return ["メールアドレスの形をご確認ください。", fm.email];
-      if (!/[0-9０-９]/.test(fm.address.value) && !fm.address.value.includes("無番地")) return ["町名と番地に、番地の数字まで入れてください（例：日野4-48-5）。", fm.address];
+      if (!fm.noban.checked && !/[0-9０-９]/.test(fm.address.value)) return ["町名と番地に、番地の数字まで入れてください（例：日野4-48-5）。", fm.address];
       const pd = fm.phone.value.replace(/\D/g, "");
       if (pd.length < 10 || pd.length > 11) return ["電話番号の桁数をご確認ください。", fm.phone];
       if (!fm.querySelector("input[name=housing]:checked")) return ["お住まいのタイプを選んでください。", $("#housing")];
@@ -546,6 +553,7 @@ function saveDraft(manual){
   const radios = {};
   ["housing","parking","outdoor","elevator","time1","time2","time3"].forEach(k => { const el = fm.querySelector("input[name=" + k + "]:checked"); if (el) radios[k] = el.value; });
   const models = [...document.querySelectorAll(".u-model")].map(el => el.value);
+  fields.noban = fm.noban && fm.noban.checked ? "1" : "";
   const has = Object.values(st).some(v => v > 0) || Object.values(fields).some(v => v && v.trim());
   try {
     if (has) localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), step, st, fields, radios, models }));
@@ -561,7 +569,7 @@ function restoreDraft(){
   Object.assign(st, d.st || {});
   render();
   const fm = $("#f");
-  Object.entries(d.fields || {}).forEach(([k, v]) => { if (fm[k] && v) fm[k].value = v; });
+  Object.entries(d.fields || {}).forEach(([k, v]) => { if (k === "noban") { if (fm.noban) fm.noban.checked = !!v; } else if (fm[k] && v) fm[k].value = v; });
   Object.entries(d.radios || {}).forEach(([k, v]) => { const el = fm.querySelector("input[name=" + k + "][value=\"" + v + "\"]"); if (el) el.checked = true; });
   (d.models || []).forEach((v, i) => { const el = document.querySelectorAll(".u-model")[i]; if (el) el.value = v; });
   if (params.get("date")) { const el = fm.date1; if (el && params.get("date") >= el.min) el.value = params.get("date"); }
@@ -585,6 +593,7 @@ $("#next").addEventListener("click", async () => {
   const fm = $("#f"), c = calc(), btn = $("#next");
   const data = Object.fromEntries(new FormData(fm).entries());
   if (data.building) data.address = data.address + " " + data.building + (data.room ? " " + data.room + "号室" : "");
+  if (data.noban) data.note = ("番地がない住所" + (data.note ? "\n" + data.note : ""));
   if (data.elevator) data.note = ("エレベーター：" + data.elevator + (data.floor ? "（" + data.floor + "）" : "") + (data.note ? "\n" + data.note : ""));
   if (data.outdoor) data.note = ("室外機の設置場所：" + data.outdoor + (data.note ? "\n" + data.note : ""));
   if (data.name_kana) data.note = ("苗字のふりがな：" + data.name_kana + (data.note ? "\n" + data.note : ""));
