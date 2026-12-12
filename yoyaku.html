@@ -119,7 +119,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
     <!-- 2. 希望日 -->
     <section class="step" data-step="2" hidden>
       <h1>希望日を選ぶ</h1>
-      <p class="lead">ご希望日の2日前の21:00まで受け付けています。前日・当日のご予約は、お電話でご相談ください。候補を3つ選んでください。なるべく日にちをずらしていただけると決まりやすくなります。</p>
+      <p class="lead">ご希望日の2日前の21:00まで受け付けています。前日・当日のご予約は、お電話でご相談ください。候補を3つ選んでください。なるべく日にちをずらしていただけると決まりやすくなります。時間は、到着時刻の幅を表しています。作業は到着してから始まります。</p>
+      <div id="workTime" style="background:#eaf4fb;border:1px solid #bcdcf2;border-radius:12px;padding:12px 14px;margin:0 0 14px"></div>
       <p class="note" id="slotsNote"></p>
       <div id="dates"></div>
     </section>
@@ -231,6 +232,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
 // それまでは予約フォームの送信はエラーになります。
 const GAS_URL = "https://script.google.com/macros/s/AKfycbxYpx-0UCPqFfXUnYZ_s_sPphdUE_3vPuTIjWiaMkCcP2TYLJhqLSwv65QpujCQUhjw/exec";
 const TIMES = ["9時〜12時", "12時〜15時", "15時〜18時", "18時〜21時", "どの時間でもよい"];
+const TIME_LABELS = ["9時頃に到着", "12時〜15時の間に到着", "15時〜18時の間に到着", "18時〜21時の間に到着", "どの時間でもよい"];
+const timeLabel = t => TIME_LABELS[TIMES.indexOf(t)] || t;
 const NEXT_LABEL = { 1: "希望日を選ぶ", 2: "お客さま情報へ", 3: "内容を確認する", 4: "この内容で予約する" };
 
 const $ = s => document.querySelector(s);
@@ -283,6 +286,12 @@ function render(){
   const c = calc();
   Object.keys(MENU).forEach(cat => { $("#c_" + cat).textContent = yen(c[cat].total); $("#p_" + cat).textContent = yen(c[cat].total); });
   $("#total").textContent = yen(c.total);
+  const lo = (st.wall ? 1.5 + (st.wall-1)*1 : 0) + (st.auto||0)*0.5 + ((st.outdoor||0)+(st.matome||0)+(st.set3||0))*0.5;
+  const hi = (st.wall ? 2.5 + (st.wall-1)*1.5 : 0) + (st.auto||0)*0.5 + ((st.outdoor||0)+(st.matome||0)+(st.set3||0))*0.5;
+  const fh = h => { const H = Math.floor(h), M = Math.round((h-H)*60); return (H ? H + "時間" : "") + (M ? M + "分" : ""); };
+  $("#workTime").innerHTML = lo
+    ? "<b>作業時間の目安：約" + fh(lo) + "〜" + fh(hi) + "</b><br><span style=\"font-size:13px;color:var(--ink2)\">あくまでも目安です。機種や汚れ具合、設置状況によって前後しますので、その日は余裕を持って予定を空けておいていただけますと幸いです。</span>"
+    : "";
   renderUnits();
   document.querySelectorAll(".ctr button").forEach(b => {
     const it = ITEMS[b.dataset.k];
@@ -317,8 +326,8 @@ render();
     + '<label class="f" for="d' + (i + 1) + '">' + n + '<span class="req">必須</span></label>'
     + '<input id="d' + (i + 1) + '" type="date" name="date' + (i + 1) + '" min="' + min + '" max="' + max + '">'
     + '<p class="note fullnote" id="full' + (i + 1) + '" hidden>この日はすでにスケジュールが埋まっております。別の日を選んでください。</p>'
-    + '<span class="f">時間帯</span><div class="opts g2">'
-    + TIMES.map((t, j) => '<label><input type="radio" name="time' + (i + 1) + '" value="' + t + '"' + (j === 0 ? " checked" : "") + '>' + t + '</label>').join("")
+    + '<span class="f">到着時刻の希望</span><div class="opts g2">'
+    + TIMES.map((t, j) => '<label><input type="radio" name="time' + (i + 1) + '" value="' + t + '"' + (j === 0 ? " checked" : "") + '>' + TIME_LABELS[j] + '</label>').join("")
     + '</div></div>').join("");
 })();
 
@@ -361,7 +370,7 @@ fetch(GAS_URL + "?mode=slots").then(r => r.json()).then(j => {
   if (j && j.ok && j.days) {
     SLOTMAP = j.days;
     [1, 2, 3].forEach(applySlots);
-    $("#slotsNote").textContent = "グレーの時間帯は、すでに予定が入っているため選べません。";
+    $("#slotsNote").textContent = "グレーの到着時刻は、すでに予定が入っているため選べません。";
   }
 }).catch(() => {});
 
@@ -512,7 +521,7 @@ async function photosData(selector){
   try { return cv.toDataURL("image/jpeg", 0.82).split(",")[1]; } catch (_) { return null; }
 }
 function buildConfirm(){
-  const fm = $("#f"), c = calc(), d = n => fm["date" + n].value.replace(/-/g, "/") + " " + fm.querySelector("input[name=time" + n + "]:checked").value;
+  const fm = $("#f"), c = calc(), d = n => fm["date" + n].value.replace(/-/g, "/") + " " + timeLabel(fm.querySelector("input[name=time" + n + "]:checked").value);
   const l = (a, b) => '<div class="l"><span>' + a + '</span><span>' + esc(b).replace(/\n/g, "<br>") + '</span></div>';
   const goto = n => '<a data-go="' + n + '">変更</a>';
   let h = '<div class="conf"><h2>メニュー' + goto(1) + '</h2>';
