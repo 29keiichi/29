@@ -232,7 +232,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
 // それまでは予約フォームの送信はエラーになります。
 const GAS_URL = "https://script.google.com/macros/s/AKfycbxYpx-0UCPqFfXUnYZ_s_sPphdUE_3vPuTIjWiaMkCcP2TYLJhqLSwv65QpujCQUhjw/exec";
 const TIMES = ["9時〜12時", "12時〜15時", "15時〜18時", "18時〜21時", "どの時間でもよい"];
-const TIME_LABELS = ["9時頃に到着", "12時〜15時の間に到着", "15時〜18時の間に到着", "18時〜21時の間に到着", "どの時間でもよい"];
+const TIME_LABELS = ["8:30〜9:30の間に到着", "12:00〜15:00の間に到着", "15:00〜18:00の間に到着", "18:00〜21:00の間に到着", "どの時間でもよい"];
 const timeLabel = t => TIME_LABELS[TIMES.indexOf(t)] || t;
 const NEXT_LABEL = { 1: "希望日を選ぶ", 2: "お客さま情報へ", 3: "内容を確認する", 4: "この内容で予約する" };
 
