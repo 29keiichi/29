@@ -66,6 +66,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
 .opts.g2{grid-template-columns:1fr 1fr}
 .opts label{display:flex;align-items:center;gap:8px;border:1px solid #d6d6d6;border-radius:10px;padding:11px 12px;font-size:14px;cursor:pointer;background:#fff;box-shadow:0 2px 0 rgba(85,126,166,.06)}
 .opts label.off{opacity:.45;cursor:default}
+.limnote{display:block;font-size:12px;font-weight:700;color:var(--ac);margin-top:2px}
+.limnote[hidden]{display:none}
 .opts label:has(input:checked){border-color:var(--ac);background:var(--ac-soft);font-weight:700}
 .opts input{accent-color:var(--ac);width:18px;height:18px;margin:0;flex:none}
 .cand{border:1px solid var(--line);border-radius:12px;padding:4px 14px 14px;margin-bottom:12px}
@@ -449,7 +451,7 @@ function check(n){
   const fm = $("#f"), c = calc();
   const need = {
     1: () => (c.aircon.lines.length || c.house.lines.length) ? "" : ["メニューを1つ以上選んでください。", null],
-    2: () => { for (const i of [1, 2, 3]) { const el = fm["date" + i]; if (!el.value) return ["第" + i + "希望日の日にちを選んでください。", el]; if (el.value < el.min) return ["第" + i + "希望日は " + el.min.replace(/-/g, "/") + " 以降を選んでください。", el]; if (el.max && el.value > el.max) return ["第" + i + "希望日は " + el.max.replace(/-/g, "/") + " までで選んでください。", el]; if (SLOTMAP) { const closed = SLOTMAP[el.value]; if (closed) { const t = fm.querySelector("input[name=time" + i + "]:checked").value; const bi = BANDS.indexOf(t); if (bi >= 0 && closed[bi]) return ["第" + i + "希望日の時間帯は、すでに予定が入っています。", el]; if (bi < 0 && closed.every(Boolean)) return ["第" + i + "希望日は、すでにスケジュールが埋まっております。", el]; } } }
+    2: () => { for (const i of [1, 2, 3]) { const el = fm["date" + i]; if (!el.value) return ["第" + i + "希望日の日にちを選んでください。", el]; if (el.value < el.min) return ["第" + i + "希望日は " + el.min.replace(/-/g, "/") + " 以降を選んでください。", el]; if (el.max && el.value > el.max) return ["第" + i + "希望日は " + el.max.replace(/-/g, "/") + " までで選んでください。", el]; if (SLOTMAP) { const closed = SLOTMAP[el.value]; if (closed) { const t = fm.querySelector("input[name=time" + i + "]:checked").value; const bi = BANDS.indexOf(t); const isClosed = b => b === true || b === 1; const normalOne = st.wall === 1 && !st.auto && !st.outdoor && !st.deodor && !st.drain && !st.matome && !st.set3; if (bi >= 0 && (isClosed(closed[bi]) || (closed[bi] === 2 && !normalOne))) return ["第" + i + "希望日の時間帯は、すでに予定が入っています。", el]; if (bi < 0 && closed.every(isClosed)) return ["第" + i + "希望日は、すでにスケジュールが埋まっております。", el]; } } }
       const ds = [1,2,3].map(i => fm["date"+i].value);
       for (let i = 0; i < 3; i++) if (ds.indexOf(ds[i]) !== i) return ["第" + (i+1) + "希望日は、ほかの希望日と違う日にちを選んでください。", fm["date"+(i+1)]];
       return ""; },
