@@ -66,7 +66,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac2);border-colo
 .opts.g2{grid-template-columns:1fr 1fr}
 .opts label{display:flex;align-items:center;gap:8px;border:1px solid #d6d6d6;border-radius:10px;padding:11px 12px;font-size:14px;cursor:pointer;background:#fff;box-shadow:0 2px 0 rgba(85,126,166,.06)}
 .opts label.off{opacity:.45;cursor:default}
-.limnote{display:block;font-size:12px;font-weight:700;color:var(--ac);margin-top:2px}
+.opts label.limited{grid-column:1/-1}
+.limnote{font-size:13px;font-weight:800;color:var(--ac);white-space:nowrap}
 .limnote[hidden]{display:none}
 .opts label:has(input:checked){border-color:var(--ac);background:var(--ac-soft);font-weight:700}
 .opts input{accent-color:var(--ac);width:18px;height:18px;margin:0;flex:none}
@@ -331,7 +332,7 @@ render();
     + '<input id="d' + (i + 1) + '" type="date" name="date' + (i + 1) + '" min="' + min + '" max="' + max + '">'
     + '<p class="note fullnote" id="full' + (i + 1) + '" hidden>この日はすでにスケジュールが埋まっております。別の日を選んでください。</p>'
     + '<span class="f">到着時刻の希望</span><div class="opts g2">'
-    + TIMES.map((t, j) => '<label><input type="radio" name="time' + (i + 1) + '" value="' + t + '"' + (j === 0 ? " checked" : "") + '>' + TIME_LABELS[j] + '<small class="limnote" hidden>（通常1台のみ）</small></label>').join("")
+    + TIMES.map((t, j) => '<label><input type="radio" name="time' + (i + 1) + '" value="' + t + '"' + (j === 0 ? " checked" : "") + '>' + TIME_LABELS[j] + '<small class="limnote" hidden>（通常タイプ1台のみ）</small></label>').join("")
     + '</div></div>').join("");
 })();
 
@@ -364,6 +365,7 @@ function applySlots(i){
     const off = closed ? (bi >= 0 ? (isClosed(closed[bi]) || (limited && !normalOne)) : closed.every(isClosed)) : false;
     r.disabled = off;
     r.closest("label").classList.toggle("off", off);
+    r.closest("label").classList.toggle("limited", limited);
     const note = r.closest("label").querySelector(".limnote");
     if (note) note.hidden = !limited;
   });
