@@ -89,7 +89,7 @@ const KANTO_FRAME_COLS = [9, 10, 11, 13];
 const KANTO_RED = &quot;#ea4335&quot;;
 
 /**
- * 空き枠を返す（締切は前日21時〜60日後）。判定は2つを組み合わせる。
+ * 空き枠を返す（締切は2日前まで〜60日後）。判定は2つを組み合わせる。
  * 1. Googleカレンダー：時間の入った予定が重なる枠は閉じる。
  *    仕事（バナナ色）の2時間以上の予定が同じ日に2つ以上ある日は
  *    「1日2件まで」で丸ごと閉じる（数えるのは仕事の予定だけ）。
@@ -101,19 +101,27 @@ const KANTO_RED = &quot;#ea4335&quot;;
  * 外に出すのは「閉まっているかどうか」だけで、予定や案件の名前・内容は出さない。
  * 結果は10分キャッシュする（シートが大きいので毎回は読まない）。
  */
+/** タイトルが「（仮）」で始まる予定だけを「予約が入らなければやりたい用事」として空き枠の判定から除外する（2026-12-06 本人決定）。「仮押さえ」など「仮」の字で始まるだけのタイトルは目印ではない（2026-12-06夜に明確化） */
+function isKari_(ev) {
+  const t = ev.getTitle() || &quot;&quot;;
+  return t.indexOf(&quot;（仮）&quot;) === 0;
+}
+
 function slots_() {
   const cache = CacheService.getScriptCache();
-  const hit = cache.get(&quot;slots_v5&quot;);
+  const hit = cache.get(&quot;slots_v10&quot;);
   if (hit) return JSON.parse(hit);
   const DAY = 86400000, HOUR = 3600000;
-  const jst0 = Math.floor((Date.now() + 9 * HOUR) / DAY) * DAY - 9 * HOUR; // 今日0時（日本時間）
-  const START = Number(Utilities.formatDate(new Date(), &quot;Asia/Tokyo&quot;, &quot;H&quot;)) &gt;= 21 ? 2 : 1; // 締切は前日21時
+  let jst0 = Math.floor((Date.now() + 9 * HOUR) / DAY) * DAY - 9 * HOUR; // 今日0時（日本時間）
+  // 締切は「2日前の21:00」：21時を過ぎたら基準日を翌日にずらす（起きている間に明後日の予約を把握するため。2026-11-23本人決定）
+  if (Date.now() &gt;= jst0 + 21 * HOUR) jst0 += DAY;
+  const START = 2; // 受付は基準日の2日後から（前日・当日は電話相談）
   const cal = CalendarApp.getCalendarById(&quot;29keiichi@gmail.com&quot;);
   const all = cal.getEvents(new Date(jst0 + START * DAY), new Date(jst0 + 61 * DAY));
-  const events = all.filter(ev =&gt; !ev.isAllDayEvent());
+  const events = all.filter(ev =&gt; !ev.isAllDayEvent() &amp;&amp; !isKari_(ev));
   // 終日予定が入っている日（複数日にまたがる場合は全日）
   const allDayClose = {};
-  all.filter(ev =&gt; ev.isAllDayEvent())
+  all.filter(ev =&gt; ev.isAllDayEvent() &amp;&amp; !isKari_(ev))
     .forEach(ev =&gt; {
       let t = Math.max(ev.getStartTime().getTime(), jst0 + START * DAY);
       const end = Math.min(ev.getEndTime().getTime(), jst0 + 61 * DAY);
@@ -134,17 +142,26 @@ function slots_() {
       return en - s &gt;= 2 * HOUR &amp;&amp; s &lt; d0 + 21 * HOUR &amp;&amp; en &gt; d0 + 9 * HOUR;
     }).length;
     const sc = sheetClosed[key] || null;
+    // 3台以上の仕事がある日は、③枠だけ「通常1台のみ可」（2）として開ける（2026-12-13本人決定）
+    const bigJob = dayEvs.some(ev =&gt; {
+      if (ev.getColor() !== &quot;5&quot;) return false;
+      const t = (ev.getTitle() || &quot;&quot;).replace(/[①②③④⓪]/g, &quot;&quot;).replace(/\+室\d+/g, &quot;&quot;);
+      const m = t.match(/(\d+)/);
+      return m &amp;&amp; Number(m[1]) &gt;= 3;
+    });
     days[key] = SLOT_DEFS.map((sl, bi) =&gt; {
       if (bi === 3) return true; // ④18〜21時は常時クローズ（2026-11-21本人指示）
       if (allDayClose[key]) return true;
       if (longCount &gt;= 2) return true;
-      if (sc &amp;&amp; sc[bi]) return true;
       const ss = d0 + sl.start * HOUR, se = d0 + sl.end * HOUR;
-      return dayEvs.some(ev =&gt; ev.getStartTime().getTime() &lt; se &amp;&amp; ev.getEndTime().getTime() &gt; ss);
+      const overlap = dayEvs.some(ev =&gt; ev.getStartTime().getTime() &lt; se &amp;&amp; ev.getEndTime().getTime() &gt; ss);
+      if (bi === 2 &amp;&amp; bigJob &amp;&amp; !overlap) return 2; // 通常1台のみ可（関東スケの赤より優先）
+      if (sc &amp;&amp; sc[bi]) return true;
+      return overlap;
     });
   }
   const out = { ok: true, days: days };
-  cache.put(&quot;slots_v5&quot;, JSON.stringify(out), 600);
+  cache.put(&quot;slots_v10&quot;, JSON.stringify(out), 600);
   return out;
 }
 
