@@ -37,13 +37,14 @@ gtag('config', 'G-LD1ZVN14HT');
 .top{background:var(--sky);color:#fff;padding:10px 16px 26px;position:relative;overflow:hidden}
 .top::before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 70%);top:-150px;right:-120px}
 .top .kicker{position:relative;display:inline-block;font-size:12px;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:2px 10px;margin:0 0 10px}
-.campaign{position:relative;margin:14px 0 4px;background:linear-gradient(180deg,#fffdf6,#fff6e8);border:1px solid #f3dfba;border-radius:20px;padding:18px 14px 16px;text-align:center;box-shadow:0 10px 24px rgba(85,126,166,.22);color:#33506e}
+.hero-strip{position:relative}
+.campaign{position:absolute;left:16px;right:16px;top:4px;z-index:2;background:rgba(255,252,244,.32);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.65);border-radius:20px;padding:14px 12px 12px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.12);color:#1d3a56}
 .campaign .cp-label{display:flex;align-items:center;gap:10px;justify-content:center}
-.campaign .cp-label::before,.campaign .cp-label::after{content:"";flex:1;height:1px;background:#e8c98a}
-.campaign .cp-label span{font-size:12px;font-weight:700;letter-spacing:.15em;color:#d97757;white-space:nowrap}
-.campaign .cp-main{font-size:17px;font-weight:700;margin-top:11px;line-height:1.4;white-space:nowrap}
-.campaign .cp-main b{font-size:29px;font-weight:800;color:#e0654a}
-.campaign .cp-sub{font-size:12.5px;margin-top:7px;color:#7d94ab}
+.campaign .cp-label::before,.campaign .cp-label::after{content:"";flex:1;height:1px;background:rgba(184,74,48,.5)}
+.campaign .cp-label span{font-size:12px;font-weight:800;letter-spacing:.15em;color:#a83e24;white-space:nowrap;text-shadow:0 0 8px rgba(255,255,255,.95),0 0 3px rgba(255,255,255,.95)}
+.campaign .cp-main{display:inline-block;margin-top:9px;padding:2px 14px;border-radius:999px;background:radial-gradient(ellipse at center,rgba(255,255,255,.75),rgba(255,255,255,0) 75%);font-size:17px;font-weight:800;line-height:1.4;white-space:nowrap;text-shadow:0 0 6px rgba(255,255,255,.9)}
+.campaign .cp-main b{font-size:29px;font-weight:800;color:#c93a1c}
+.campaign .cp-sub{font-size:12.5px;margin-top:5px;color:#2c4f6e;font-weight:700;text-shadow:0 0 8px rgba(255,255,255,.95),0 0 3px rgba(255,255,255,.95)}
 .hero-strip{margin:6px -16px 6px}
 .hero-strip img{width:100%;height:auto;display:block}
 .hero-strip figcaption{margin-top:8px;padding:0 16px;text-align:center;font-size:13px;font-weight:700;color:rgba(255,255,255,.88)}
@@ -224,8 +225,7 @@ dl.info dd{margin:0}
 
   <section class="top">
     <h1 class="title"><span class="ln"><span class="big">はじめて</span>の</span><span class="ln"><span class="big">エアコン掃除</span>なら、</span><span class="ln"><span class="big"><span class="tx">イチロー</span><svg class="rays" viewBox="0 0 40 40" fill="none" stroke="#FFDE8A" stroke-width="4.5" stroke-linecap="butt" stroke-linejoin="round" aria-hidden="true"><g stroke-width="7" opacity=".28"><path d="M12 25 L11.4 19.5 L12 14"/><path d="M17.1 26.9 L20.9 22.4 L24.2 18.4"/><path d="M19.9 31.6 L25.5 30.9 L30.7 29.7"/></g><path d="M12 25 L11.4 19.5 L12 14"/><path d="M17.1 26.9 L20.9 22.4 L24.2 18.4"/><path d="M19.9 31.6 L25.5 30.9 L30.7 29.7"/></svg><svg class="uline" viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="ulineDry" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="16"><path d="M2 8 L118 8" stroke="#fff" stroke-width="15" fill="none" stroke-dasharray="11 3 5 2 13 4 2 6 9 3" stroke-dashoffset="2"/><path d="M2 9.5 L118 9.5" stroke="#fff" stroke-width="10" fill="none" stroke-dasharray="4 7 12 3 6 8 3 5" stroke-dashoffset="6" opacity=".7"/></mask></defs><g mask="url(#ulineDry)"><path class="base" d="M3 8 L15 6.4 L27 9.4 L39 7 L51 9 L63 6.8 L75 9.3 L87 7.3 L99 8.8 L111 7.1 L117 8"/><path class="core" d="M4 8.8 L20 7.6 L36 9.6 L54 7.9 L72 9.8 L90 8.1 L106 9.3 L116 8.4"/></g></svg></span>にお任せください！</span></h1>
-    <div class="campaign"><div class="cp-label"><span>🎍 年末年始キャンペーン 🎍</span></div><div class="cp-main">2台目以降 <b>2,500円引き</b> ✨</div><div class="cp-sub">年末の大掃除に、まとめてどうぞ！</div></div>
-    <figure class="hero-strip"><img src="https://lh3.googleusercontent.com/d/1N4D0VC3nIimNA-v6dkDGwYpSyWuJBAUe" alt="エアコンを掃除する店長" width="2400" height="2400"><figcaption>写真の店長が、ご自宅に伺います。</figcaption></figure>
+    <figure class="hero-strip"><img src="https://lh3.googleusercontent.com/d/1N4D0VC3nIimNA-v6dkDGwYpSyWuJBAUe" alt="エアコンを掃除する店長" width="2400" height="2400"><div class="campaign"><div class="cp-label"><span>🎍 年末年始キャンペーン 🎍</span></div><div class="cp-main">2台目以降 <b>2,500円引き</b> 🎁</div><div class="cp-sub">年末の大掃除に、まとめてどうぞ！</div></div><figcaption>写真の店長が、ご自宅に伺います。</figcaption></figure>
     <div class="stats">
       <div><b>★4.91</b>ユアマイスター評価<br>口コミ170件</div>
       <div><b>毎日</b>9:00〜21:00<br>定休日なし</div>
