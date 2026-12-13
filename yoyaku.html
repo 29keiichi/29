@@ -294,6 +294,7 @@ function render(){
     ? "<b>作業時間の目安：約" + fh(lo) + "〜" + fh(hi) + "</b><br><span style=\"font-size:13px;color:var(--ink2)\">あくまでも目安です。機種や汚れ具合、設置状況によって前後しますので、その日は余裕を持って予定を空けておいていただけますと幸いです。</span>"
     : "";
   renderUnits();
+  try { if (SLOTMAP) [1,2,3].forEach(applySlots); } catch (e) {}
   document.querySelectorAll(".ctr button").forEach(b => {
     const it = ITEMS[b.dataset.k];
     b.disabled = +b.dataset.d < 0 ? st[it.k] <= 0 : (it.max ? st[it.k] >= st[it.max] : st[it.k] >= 20);
@@ -328,7 +329,7 @@ render();
     + '<input id="d' + (i + 1) + '" type="date" name="date' + (i + 1) + '" min="' + min + '" max="' + max + '">'
     + '<p class="note fullnote" id="full' + (i + 1) + '" hidden>この日はすでにスケジュールが埋まっております。別の日を選んでください。</p>'
     + '<span class="f">到着時刻の希望</span><div class="opts g2">'
-    + TIMES.map((t, j) => '<label><input type="radio" name="time' + (i + 1) + '" value="' + t + '"' + (j === 0 ? " checked" : "") + '>' + TIME_LABELS[j] + '</label>').join("")
+    + TIMES.map((t, j) => '<label><input type="radio" name="time' + (i + 1) + '" value="' + t + '"' + (j === 0 ? " checked" : "") + '>' + TIME_LABELS[j] + '<small class="limnote" hidden>（通常1台のみ）</small></label>').join("")
     + '</div></div>').join("");
 })();
 
@@ -353,13 +354,18 @@ function applySlots(i){
   }
   const fm = $("#f"), closed = SLOTMAP[fm["date" + i].value] || null;
   const radios = fm.querySelectorAll("input[name=time" + i + "]");
+  const normalOne = st.wall === 1 && !st.auto && !st.outdoor && !st.deodor && !st.drain && !st.matome && !st.set3;
+  const isClosed = b => b === true || b === 1;
   radios.forEach(r => {
     const bi = BANDS.indexOf(r.value);
-    const off = closed ? (bi >= 0 ? !!closed[bi] : closed.every(Boolean)) : false;
+    const limited = !!(closed && bi >= 0 && closed[bi] === 2);
+    const off = closed ? (bi >= 0 ? (isClosed(closed[bi]) || (limited && !normalOne)) : closed.every(isClosed)) : false;
     r.disabled = off;
     r.closest("label").classList.toggle("off", off);
+    const note = r.closest("label").querySelector(".limnote");
+    if (note) note.hidden = !limited;
   });
-  $("#full" + i).hidden = !(closed && closed.every(Boolean));
+  $("#full" + i).hidden = !(closed && closed.every(isClosed));
   const checked = fm.querySelector("input[name=time" + i + "]:checked");
   if (checked && checked.disabled) {
     const first = [...radios].find(r => !r.disabled);
