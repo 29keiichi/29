@@ -293,7 +293,7 @@ dl.info dd{margin:0}
     <h2>空き状況カレンダー</h2>
     <p>直近の空き状況です。○・△の日付の枠をタップすると、その日を第1希望にして予約ページへ進めます。どの時間帯（9:00〜12:00／12:00〜15:00／15:00〜18:00／18:00〜21:00）が空いているかは、予約ページで選べます。</p>
     <div id="availCal"><p class="avail-note">空き状況を読み込んでいます…</p></div>
-    <p class="avail-legend">○ 空きあり　△ 残りわずか（「1台のみ」は通常タイプ1台だけ受付可）　× 空きなし</p>
+    <p class="avail-legend">○ 空きあり　△ 残りわずか　× 空きなし</p>
     <p class="avail-note">※ ご予約はご希望日の2日前の21:00まで。前日・当日はお電話でご相談ください。60日後までを表示しています。表示は目安で、ご予約は先着順に確定します。</p>
     <a class="btn" href="yoyaku.html">ネットでかんたん予約</a>
   </section>
@@ -519,7 +519,7 @@ const CASES = [
           else { cls = 'few'; s = '△'; }
         }
         if (k === todayK) cls += ' today';
-        var inner = '<span class="d">' + d + '</span><span class="s">' + s + '</span>' + (typeof limited !== 'undefined' && limited ? '<span class="lim">1台のみ</span>' : '');
+        var inner = '<span class="d">' + d + '</span><span class="s">' + s + '</span>' + (typeof limited !== 'undefined' && limited ? '<span class="lim">通常タイプ<br>1台のみ</span>' : '');
         if (cls.indexOf('ok') === 0 || cls.indexOf('few') === 0) inner = '<a href="yoyaku.html?date=' + k + '" aria-label="' + (m + 1) + '月' + d + '日を第1希望にして予約する">' + inner + '</a>';
         html += '<td class="' + cls + '">' + inner + '</td>';
         col++;
